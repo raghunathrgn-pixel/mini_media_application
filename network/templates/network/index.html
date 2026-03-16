@@ -1,0 +1,97 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <form method='POST' action="{% url 'search_profile' %}" class='search_user_form'>
+        {% csrf_token %}
+            <input name='profile' placeholder='Search for user' class='search_user_input'>
+            <button type='submit'>Search</button>
+            <ul>
+                {% for user in users %}
+                    <li><a href="{% url 'profile' user.id%}">{{user.username}}</a></li>
+                {% endfor %}
+            </ul>
+            
+    </form>
+    <h2>All Posts</h2><!-- i need you here to add some css for this block-->
+    <div class='posts'>
+        {% for post in posts %}
+        <div class="post">
+            <a href="{% url 'profile' post.owner.id %}">{{ post.owner.username }}</a>
+
+            <form method='POST' class='post_edit_form' action="{% url 'edit_post' post.id %}">
+                {% csrf_token %}
+                <input name='post_content' value={{post.post_content}}> 
+                <button type='submit'>Post</button>  
+            </form>
+            <p class='post-content'>{{post.post_content}}</p>
+            {% if post.owner.id == user.id %}
+                <button class='edit-post-btn'> Edit </button>
+            {% endif %}
+            {% if post.post_edited %}
+                <p>Edited on: {{post.post_time|date:"F j, Y, g:i a" }}</p>
+            {% else %}
+                <p>Created on: {{post.post_time|date:"F j, Y, g:i a" }}</p>
+            {% endif %}
+            {% if user.is_authenticated and user != post.owner%}
+                {% if post.owner.id not in following_users%}
+                    <form method="post" action="{% url 'add_following' post.owner.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Follow</button>
+                    </form>
+                {% else %}
+                    <form method='POST' action="{% url 'remove_following' post.owner.id %}">
+                        {% csrf_token %}
+                        <button type='submit' style="color: green;">Unfollow</button>
+                    </form>
+                {% endif %}
+            {%endif%}
+            
+            {% if user.is_authenticated and user != post.owner%}
+                {% if post.id not in liked_posts%}
+                    <form method="post" action="{% url 'add_liked_post' post.id %}">
+                    {% csrf_token %}
+                    <button style="color: red;" type="submit">Like </button><span>{{post.post_likes}}</span>
+                    </form>
+                {% else %}
+                    <form method='POST' action="{% url 'delete_liked_post' post.id %}">
+                        {% csrf_token %}
+                    <button style="color: red;" type='submit'>Unlike</button><span>{{post.post_likes}}</span>
+                    </form>
+                {% endif %}
+            {% endif %}
+            <!-- 
+            1)here i need red heart is its like by present user else grey heart--(you can 
+            refer <p name="likes">likes {{i.users_post.post_likes}}</p>
+            2)and need to have follow option if not following................done
+            3)i can see most liked comment at top and when i click on post iam able see all comments
+            4)need to use javascript where i no need to move to other page instead i can just extent to see comments
+            
+
+            -->
+            <p>
+                <form method="post" action="{% url 'view_comment' post.id %}">
+                    {% csrf_token %}
+                    <!-- you should not be able enable submit button without any value-->
+                    <input name="index_comment" placeholder="Write a comment">
+                    <button type="submit">Submit comment</button>
+                </form>  
+                
+                <ul>
+                    {% for comment in post.comments %}
+                      <li>
+                        <strong>{{ comment.comment_user.username }}</strong>: {{ comment.comment_content }}
+                      </li>
+                    {% empty %}
+                      <li>No comments yet</li>
+                    {% endfor %}
+                  </ul>
+                
+            </p>
+            <hr>
+        </div>
+
+        
+        
+        {% endfor %}
+    </div>
+{% endblock %}

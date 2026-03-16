@@ -1,0 +1,78 @@
+{% extends "network/layout.html" %}
+{% block body %}
+<img src={{account_info.img.url}}>
+<h2>{{ account_info.username }}</h2>  
+
+Followers: {{ followers.count }}
+<ul>
+    {% for follower in followers %}
+        <li><a href="{% url 'profile' follower.user.id %}">{{ follower.user.username }}</a></li>
+    {% endfor %}
+</ul>
+
+Following: {{ following.count }}
+<ul>
+  {% for follow in following %}
+    <li>
+      <a href="{% url 'profile' follow.following_users.id %}">
+        {{ follow.following_users.username }}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+
+{% for post in posts %}
+    <div class="post">
+        <a href="{% url 'profile' post.owner.id %}">{{ post.owner.username }}</a>
+
+        <form method="POST" class="post_edit_form" action="{% url 'edit_post' post.id %}">
+            {% csrf_token %}
+            <input name="post_content" value="{{ post.post_content }}"> 
+            <button type="submit">Post</button>  
+        </form>
+
+        <p class="post-content">{{ post.post_content }}</p>
+
+        {% if post.owner.id == user.id %}
+            <button class="edit-post-btn"> Edit </button>
+        {% endif %}
+
+        <p>Created on: {{ post.post_time|date:"F j, Y, g:i a" }}</p>
+
+        {% if user.is_authenticated and user != post.owner %}
+            {% if post.owner.id not in following_users %}
+                <form method="post" action="{% url 'add_following' post.owner.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Follow</button>
+                </form>
+            {% else %}
+                <button style="color: green;">Following</button>
+            {% endif %}
+        {% endif %}
+
+        {% if user.is_authenticated and user != post.owner %}
+            {% if post.id not in liked_posts %}
+                <form method="post" action="{% url 'add_liked_post' post.id %}">
+                    {% csrf_token %}
+                    <button style="color: red;" type="submit">Like</button><span>{{ post.post_likes }}</span>
+                </form>
+            {% else %}
+                <form method="POST" action="{% url 'delete_liked_post' post.id %}">
+                    {% csrf_token %}
+                    <button style="color: red;" type="submit">Unlike</button><span>{{ post.post_likes }}</span>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        <p>
+            <form method="post" action="{% url 'view_comment' post.id %}">
+                {% csrf_token %}
+                <input name="index_comment" placeholder="Write a comment" required>
+                <button type="submit">Submit comment</button>
+            </form>    
+        </p>
+        <hr>
+    </div>
+{% endfor %}
+{% endblock %}

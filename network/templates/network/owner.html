@@ -1,0 +1,17 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <h2>{{obj.owner.username}} Posts</h2><!-- i need you here to add some css for this block-->
+    {% for i in obj %}
+    <div name="index_post">
+        <p>{{i.owner.username}}</p>
+        <p>{{i.users_post.post_content}}</p>
+        <p>Created on: {{ i.users_post.post_time|date:"F j, Y, g:i a" }}</p>
+        <p>with likes {{i.users_post.post_likes}}</p>
+        
+    </div>
+
+    
+     
+    {% endfor %}
+{% endblock %}

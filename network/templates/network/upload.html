@@ -1,0 +1,13 @@
+{% extends "network/layout.html" %}
+{% block body %}
+<div>
+    <h4>New Post</h4>
+    <form action="{%url 'add_post'%}" method="post">
+        {% csrf_token %}
+        <input name="post_data">
+        <button type="submit">
+            post
+        </button>
+    </form>
+</div>
+{% endblock %}
